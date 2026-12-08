@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent;color:#eef;font:16px/1.45 Rajdhani,sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bar button{font:700 14px Rajdhani;color:#eef;background:rgba(20,16,40,.8);border:1px solid #3b3566;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--c,#ff2e4d);color:#0a0814;border-color:transparent;box-shadow:0 0 16px var(--c,#ff2e4d)}
+.bar input{font:600 16px Rajdhani;min-height:40px;border-radius:999px;border:1px solid #3b3566;background:#0d0b1c;color:#eef;padding:0 16px;flex:1 1 180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;perspective:1100px}
+.card{position:relative;height:330px;cursor:pointer;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card.flip .inner{transform:rotateY(180deg)}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#0b0a18;padding:2px}
+.face::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 60%,var(--c) 75%,#fff 80%,var(--c) 85%,transparent 100%);animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.face>.body{position:relative;height:100%;border-radius:14px;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--c) 28%,#0b0a18),#07060f 70%);overflow:hidden;display:flex;flex-direction:column}
+.art{position:relative;flex:1;display:grid;place-items:center;overflow:hidden}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.art .duo{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#07060f 98%),linear-gradient(0deg,color-mix(in srgb,var(--c) 25%,transparent),transparent);mix-blend-mode:normal}
+.art svg{width:86%;height:86%}
+.foil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 45%,rgba(120,255,200,.12) 50%,transparent 62%);background-size:250% 250%;background-position:var(--fx,50%) var(--fy,50%);mix-blend-mode:screen;pointer-events:none}
+.lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);pointer-events:none}
+.info{position:relative;padding:10px 14px 14px}
+.info b{display:block;font:800 16px/1.15 Orbitron;letter-spacing:.01em}
+.info small{color:#a9a8c8;font-size:14px}
+.tag{position:absolute;top:10px;left:10px;font:800 11px Orbitron;letter-spacing:.06em;padding:3px 8px;border-radius:4px;background:var(--c);color:#0a0814;z-index:2}
+.earth{position:absolute;top:10px;right:10px;font:700 12px Rajdhani;color:#eef;background:rgba(0,0,0,.55);border:1px solid var(--c);padding:2px 8px;border-radius:4px;z-index:2}
+.back{transform:rotateY(180deg)}
+.back .body{padding:16px;gap:6px}
+.back h4{margin:0;font:800 15px Orbitron;color:var(--c)}
+.back ol{margin:4px 0 0;padding-left:20px;font-size:15px;overflow:auto}
+.back li{margin:3px 0}
+.back .tot{margin-top:auto;font-size:13px;color:#a9a8c8}
+.pct{font:800 12px Orbitron}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="grid" id="grid"></div>
+<script>
+{
+const D=__DATA__;const C=D.chars,TEAMS=D.teams,W=new Set(D.watched);
+let team='All',q='';
+const ini=n=>n.replace(/[^A-Za-z /]/g,'').split(/[ \/]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+// seeded random so each emblem is unique but stable
+const rnd=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return()=>(h=h*16807%2147483647)/2147483647};
+function emblem(c){const R=rnd(c.id),k=3+Math.floor(R()*4),rot=Math.floor(R()*60),parts=[];
+ for(let i=0;i<18;i++){const a=R()*6.28,r=58+R()*30;parts.push(`<circle cx="${100+Math.cos(a)*r}" cy="${100+Math.sin(a)*r}" r="${1+R()*2.2}" fill="${c.col}" opacity="${.4+R()*.6}"/>`)}
+ const poly=(n,r,o)=>[...Array(n)].map((_,i)=>{const a=6.283/n*i+o;return (100+Math.cos(a)*r).toFixed(1)+','+(100+Math.sin(a)*r).toFixed(1)}).join(' ');
+ return `<svg viewBox="0 0 200 200" aria-hidden="true">
+  <defs><radialGradient id="g${c.id}"><stop offset="0" stop-color="${c.col}" stop-opacity=".9"/><stop offset="1" stop-color="${c.col}" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="100" r="92" fill="url(#g${c.id})" opacity=".35"/>
+  <g style="transform-origin:100px 100px;animation:spin ${14+R()*10}s linear infinite">
+   <circle cx="100" cy="100" r="84" fill="none" stroke="${c.col}" stroke-width="1.5" stroke-dasharray="3 7" opacity=".8"/>
+   <polygon points="${poly(k+3,74,rot)}" fill="none" stroke="${c.col}" stroke-width="2" opacity=".7"/>${parts.join('')}</g>
+  <g style="transform-origin:100px 100px;animation:spin ${9+R()*6}s linear infinite reverse">
+   <polygon points="${poly(6,56,0)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+   <path d="M100 30v18M100 152v18M30 100h18M152 100h18" stroke="${c.col}" stroke-width="3"/></g>
+  <polygon points="${poly(6,44,Math.PI/6)}" fill="#07060f" stroke="${c.col}" stroke-width="3"/>
+  <polygon points="${poly(6,44,Math.PI/6)}" fill="${c.col}" opacity=".18"/>
+  <text x="100" y="114" text-anchor="middle" style="font:900 36px Orbitron;fill:#fff;filter:drop-shadow(0 0 6px ${c.col})">${ini(c.n)}</text></svg>`}
+function bar(){document.getElementById('bar').innerHTML=['All',...Object.keys(TEAMS)].map(t=>`<button data-t="${t}" style="--c:${TEAMS[t]||'#ff2e4d'}" aria-pressed="${t===team}">${t}</button>`).join('')+`<input id="q" placeholder="Search hero or actor" value="${q}" aria-label="Search">`;
+ document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{team=b.dataset.t;bar();grid()});
+ const qi=document.getElementById('q');qi.oninput=e=>{q=e.target.value.toLowerCase();grid()};}
+function grid(){const list=C.filter(c=>(team==='All'||c.tm===team)&&(c.n+' '+c.a).toLowerCase().includes(q));
+ document.getElementById('grid').innerHTML=list.map(c=>{const done=c.titles.filter(t=>W.has(t.id)).length;
+  return `<div class="card" style="--c:${c.col}" tabindex="0" aria-label="${c.n}, tap to flip">
+  <div class="inner">
+   <div class="face front"><div class="body">
+    <span class="tag">${c.tm.toUpperCase()}</span><span class="earth">EARTH ${c.e}</span>
+    <div class="art">${c.img?`<img src="${c.img}" alt="${c.n}"><div class="duo"></div>`:emblem(c)}<div class="lines"></div></div>
+    <div class="info"><b>${c.n}</b><small>${c.a}</small><div class="pct" style="color:${c.col}">${done}/${c.titles.length} FILES WATCHED</div></div>
+    <div class="foil"></div></div></div>
+   <div class="face back"><div class="body"><h4>${c.n}: homework</h4>
+    <ol>${c.titles.map(t=>`<li>${W.has(t.id)?'✓ ':''}${t.t} <span class="pct" style="color:${t.col}">${t.p}%</span></li>`).join('')}</ol>
+    <div class="tot">≈ ${Math.round(c.titles.reduce((a,t)=>a+t.min,0)/60)} h total · tap to flip back</div></div></div>
+  </div></div>`}).join('')||'<p>No match. Try another name.</p>';
+ document.querySelectorAll('.card').forEach(el=>{
+  el.onclick=()=>el.classList.toggle('flip');el.onkeydown=e=>{if(e.key==='Enter')el.classList.toggle('flip')};
+  el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+   el.style.transform=`rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*16}deg) translateZ(10px)`;
+   el.querySelectorAll('.foil').forEach(f=>{f.style.setProperty('--fx',x*100+'%');f.style.setProperty('--fy',y*100+'%')})};
+  el.onpointerleave=()=>el.style.transform='';});}
+bar();grid();
+}
+</script>
+</body></html>

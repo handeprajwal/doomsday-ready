@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#05040a;overflow:hidden;font-family:Rajdhani,sans-serif;color:#eef}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;padding:28px 4vw;pointer-events:none}
+.brand img{max-width:min(420px,80%);max-height:120px;filter:drop-shadow(0 0 18px rgba(255,46,77,.6))}
+.kick{font:700 14px Rajdhani;letter-spacing:.06em;color:#39ff88;text-shadow:0 0 10px #39ff88}
+h1{font:900 clamp(40px,7vw,92px)/.95 Orbitron,sans-serif;margin:8px 0 10px;position:relative;color:#fff;
+ text-shadow:0 0 22px rgba(255,46,77,.85),0 0 60px rgba(255,46,77,.45)}
+h1 span{display:block;background:linear-gradient(90deg,#ff2e4d,#ffc83d 55%,#ff2e4d);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 4s linear infinite}
+h1::before,h1::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;color:transparent;pointer-events:none}
+h1.glitch::before{color:#39ff88;text-shadow:none;clip-path:inset(20% 0 55% 0);transform:translate(-4px,0);opacity:.8}
+h1.glitch::after{color:#2f8cff;text-shadow:none;clip-path:inset(62% 0 10% 0);transform:translate(4px,0);opacity:.8}
+@keyframes sheen{to{background-position:-200% 0}}
+.sub{font-size:19px;max-width:44ch;color:#d9d6ee}
+.panel{justify-self:end;width:min(360px,100%);background:rgba(10,8,22,.55);border:1px solid rgba(57,255,136,.35);border-radius:14px;padding:18px 20px;backdrop-filter:blur(6px);box-shadow:0 0 40px rgba(57,255,136,.12),inset 0 0 30px rgba(57,255,136,.06);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#39ff88,transparent);animation:scan 3s linear infinite}
+@keyframes scan{from{top:0}to{top:100%}}
+.lab{font:700 13px Rajdhani;letter-spacing:.08em;color:#9fa0c4}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 16px}
+.cd div{text-align:center;background:rgba(255,255,255,.04);border-radius:8px;padding:8px 0}
+.cd b{display:block;font:800 30px Orbitron;color:#fff;text-shadow:0 0 12px #ff2e4d}
+.cd small{font-size:12px;color:#9fa0c4}
+.rd{display:flex;align-items:center;gap:14px}
+.rd svg{width:86px;height:86px}
+.tick{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(90deg,#ff2e4d,#8a0f22);display:flex;align-items:center;overflow:hidden;font:700 15px Rajdhani;letter-spacing:.04em}
+.tick b{background:#05040a;color:#39ff88;height:100%;display:flex;align-items:center;padding:0 14px;flex:none;z-index:2}
+.tick .run{white-space:nowrap;animation:run 38s linear infinite;padding-left:100%}
+@keyframes run{to{transform:translateX(-100%)}}
+@media(max-width:700px){.hud{grid-template-columns:1fr;align-content:center;gap:14px}.panel{justify-self:start}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud">
+  <div>
+    <div class="kick">UNOFFICIAL FAN BRIEFING · MULTIVERSE ALERT</div>
+    <div class="brand">__LOGO__</div>
+    <h1 id="ttl" data-t="DOOMSDAY READY">DOOMSDAY<span>READY</span></h1>
+    <div class="sub">Your mission file for <b>Avengers: Doomsday</b>: what to watch, why, for whom, and how much it counts.</div>
+  </div>
+  <div class="panel">
+    <div class="lab">T-MINUS TO 18 DEC · US RELEASE</div>
+    <div class="cd"><div><b id="d">--</b><small>DAYS</small></div><div><b id="h">--</b><small>HRS</small></div><div><b id="m">--</b><small>MIN</small></div><div><b id="s">--</b><small>SEC</small></div></div>
+    <div class="rd">
+      <svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="#1d1a33" stroke-width="9"/>
+        <circle id="ring" cx="43" cy="43" r="36" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" transform="rotate(-90 43 43)" stroke-dasharray="0 999"/>
+        <defs><linearGradient id="gr"><stop offset="0" stop-color="#ff2e4d"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs>
+        <text x="43" y="50" text-anchor="middle" fill="#fff" style="font:800 20px Orbitron">__READY__%</text></svg>
+      <div><div class="lab">YOUR READINESS</div><div style="font-size:16px">__WATCHED__ of __TOTAL__ titles watched</div></div>
+    </div>
+  </div>
+</div>
+<div class="tick"><b>LIVE INTEL</b><div class="run">__TICKER__</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const REL=new Date(2026,11,18).getTime(),R=__READY__;
+const pad=n=>String(n).padStart(2,'0');
+function cd(){let ms=Math.max(0,REL-Date.now());
+ document.getElementById('d').textContent=Math.floor(ms/864e5);document.getElementById('h').textContent=pad(Math.floor(ms%864e5/36e5));
+ document.getElementById('m').textContent=pad(Math.floor(ms%36e5/6e4));document.getElementById('s').textContent=pad(Math.floor(ms%6e4/1e3));}
+cd();setInterval(cd,1000);
+setTimeout(()=>{document.getElementById('ring').setAttribute('stroke-dasharray',(2*Math.PI*36*R/100)+' 999');document.getElementById('ring').style.transition='stroke-dasharray 1.6s'},50);
+const ttl=document.getElementById('ttl');setInterval(()=>{ttl.classList.add('glitch');setTimeout(()=>ttl.classList.remove('glitch'),160)},2600);
+
+const cv=document.getElementById('gl');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(window.THREE){
+ const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+ const sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x05040a,.035);
+ const cam=new THREE.PerspectiveCamera(60,1,.1,200);cam.position.set(0,0,22);
+ // vortex particles
+ const N=9000,g=new THREE.BufferGeometry(),P=new Float32Array(N*3),Cc=new Float32Array(N*3),meta=[];
+ const cG=new THREE.Color('#39ff88'),cR=new THREE.Color('#ff2e4d'),cY=new THREE.Color('#ffc83d');
+ for(let i=0;i<N;i++){const rad=1.5+Math.pow(Math.random(),.7)*16,a=Math.random()*Math.PI*2,z=(Math.random()-.5)*6*(rad/16);
+  meta.push([rad,a,z,.002+.03/rad]);const c=rad<5?cG:(Math.random()<.7?cR:cY);Cc.set([c.r,c.g,c.b],i*3);}
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(Cc,3));
+ const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.09,vertexColors:true,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+ sc.add(pts);
+ // multiverse rings
+ const rings=[];[[4.2,'#39ff88'],[6.5,'#2f8cff'],[8.8,'#ffc83d'],[11,'#ff2e4d']].forEach(([rr,c],i)=>{
+  const m=new THREE.Mesh(new THREE.TorusGeometry(rr,.025,8,200),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.55}));
+  m.rotation.x=Math.PI/2.4+i*.18;m.rotation.y=i*.4;sc.add(m);rings.push(m);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(.28,16,16),new THREE.MeshBasicMaterial({color:c}));m.add(orb);orb.position.set(rr,0,0);});
+ // core
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,1),new THREE.MeshBasicMaterial({color:'#39ff88',wireframe:true}));sc.add(core);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(1.1,24,24),new THREE.MeshBasicMaterial({color:'#0b3d24'}));sc.add(halo);
+ // stars
+ const sg=new THREE.BufferGeometry(),SP=new Float32Array(1500*3);for(let i=0;i<SP.length;i++)SP[i]=(Math.random()-.5)*160;
+ sg.setAttribute('position',new THREE.BufferAttribute(SP,3));sc.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.15,color:0xffffff,transparent:true,opacity:.6})));
+ let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.position.x=w<700?0:-5;cam.updateProjectionMatrix();}
+ new ResizeObserver(size).observe(cv);size();
+ const shift=()=>innerWidth<700?0:5.5;
+ let t=0;function loop(){t+=1;
+  for(let i=0;i<N;i++){const m=meta[i];m[1]+=m[3];let rad=m[0];m[0]-=.004;if(m[0]<1.3)m[0]=17;
+   P[i*3]=Math.cos(m[1])*rad+shift();P[i*3+1]=Math.sin(m[1])*rad*.45+m[2]*.3;P[i*3+2]=m[2]+Math.sin(m[1])*rad*.3;}
+  g.attributes.position.needsUpdate=true;
+  rings.forEach((m,i)=>{m.rotation.z+=.003*(i%2?-1:1)*(1+i*.3);m.position.x=shift()});
+  core.position.x=halo.position.x=shift();core.rotation.y+=.01;core.rotation.x+=.006;core.scale.setScalar(1+Math.sin(t*.05)*.08);
+  cam.position.y+=(-my*3-cam.position.y)*.03;cam.lookAt(shift()*.5+mx*2,0,0);
+  r.render(sc,cam);if(!still)requestAnimationFrame(loop);}
+ loop();
+}else{ // 2D fallback
+ const x=cv.getContext('2d');const ps=[...Array(600)].map(()=>({a:Math.random()*6.28,r:Math.random()*400+20,s:Math.random()*.02+.004}));
+ function f(){cv.width=cv.clientWidth;cv.height=cv.clientHeight;const cx=cv.width*.72,cy=cv.height*.48;x.fillStyle='rgba(5,4,10,1)';x.fillRect(0,0,cv.width,cv.height);
+  ps.forEach(p=>{p.a+=p.s;p.r-=.4;if(p.r<10)p.r=420;x.fillStyle=p.r<90?'#39ff88':'#ff2e4d';x.fillRect(cx+Math.cos(p.a)*p.r,cy+Math.sin(p.a)*p.r*.45,2,2)});
+  if(!still)requestAnimationFrame(f)}f();
+}
+}
+</script>
+</body></html>

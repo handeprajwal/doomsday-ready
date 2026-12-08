@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent;color:#eef;font:16px/1.45 Rajdhani,sans-serif}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px}
+.term{background:#030806;border:1px solid rgba(57,255,136,.45);border-radius:14px;padding:16px;font:15px/1.6 "Share Tech Mono",monospace;color:#9dffc4;box-shadow:inset 0 0 40px rgba(57,255,136,.08),0 0 30px rgba(57,255,136,.1);min-height:420px}
+.term h3,.preds h3{font:900 18px Orbitron;margin:0 0 10px;color:#39ff88;letter-spacing:.04em}
+.term p{margin:0 0 10px}
+.cur{display:inline-block;width:9px;height:17px;background:#39ff88;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.preds h3{color:#ff2e4d}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.p{position:relative;background:linear-gradient(160deg,rgba(40,10,24,.85),rgba(8,8,20,.9));border:1px solid rgba(255,46,77,.35);border-radius:14px;padding:12px;text-align:center;overflow:hidden}
+.p svg{width:110px;height:110px}
+.p b{display:block;font-weight:700;font-size:15px;line-height:1.2;min-height:2.4em}
+.p small{display:block;color:#a9a8c8;font-size:13px;margin-top:4px}
+.note{margin-top:10px;font-size:13px;color:#a9a8c8}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <div class="term"><h3>CONFIRMED INTEL</h3><div id="tx"></div><span class="cur"></span></div>
+  <div class="preds"><h3>PROBABILITY REACTOR · MY ESTIMATES</h3><div class="pg" id="pg"></div>
+   <div class="note">Odds are editorial guesses from trailers, tie-in scenes and trade reports, not studio information.</div></div>
+</div>
+<script>
+{
+const D=__DATA__;const C=2*Math.PI*44;
+document.getElementById('pg').innerHTML=D.preds.map(([t,v,r],i)=>{const col=v>=70?'#39ff88':v>=40?'#ffc83d':'#ff2e4d';
+ return `<div class="p"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="#1d1a33" stroke-width="10"/>
+ <circle class="a" data-v="${v}" cx="55" cy="55" r="44" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="0 ${C}" style="transition:stroke-dasharray 1.4s ${i*.12}s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px ${col})"/>
+ <circle cx="55" cy="55" r="32" fill="none" stroke="${col}" stroke-opacity=".25" stroke-dasharray="2 5"/>
+ <text x="55" y="63" text-anchor="middle" style="font:900 24px Orbitron;fill:#fff">${v}%</text></svg><b>${t}</b><small>${r}</small></div>`}).join('');
+requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.a').forEach(a=>a.setAttribute('stroke-dasharray',`${C*a.dataset.v/100} ${C}`)),80));
+const lines=D.facts.map(f=>'> '+f);const tx=document.getElementById('tx');let li=0,ci=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(still){tx.innerHTML=lines.map(l=>`<p>${l}</p>`).join('')}else{
+ const tick=()=>{if(li>=lines.length)return;if(ci===0)tx.insertAdjacentHTML('beforeend','<p></p>');
+  const p=tx.lastElementChild;ci+=2;p.textContent=lines[li].slice(0,ci);if(ci>=lines[li].length){li++;ci=0;setTimeout(tick,250)}else setTimeout(tick,14)};tick();}
+}
+</script></body></html>
